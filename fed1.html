@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Educational ERP</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px;
+    }
+    .shell {
+      width: 100%;
+      max-width: 1100px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.18);
+      padding: 22px 26px 26px;
+    }
+    h1 { margin: 0 0 4px; font-size: 26px; }
+    h2 { margin-top: 0; }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    .subtitle { color:#6b7280; font-size: 13px; margin-bottom: 10px; }
+    .topbar {
+      display:flex; justify-content:space-between; align-items:center;
+      margin-bottom:10px;
+    }
+    #userBadge { font-size: 13px; text-align:right; }
+    label { display:block; margin-top: 10px; font-size: 14px; }
+    input, select {
+      margin-top: 4px; width: 100%; padding: 8px 10px;
+      border-radius: 6px; border: 1px solid #d1d5db; font-size: 14px;
+    }
+    button {
+      margin-top: 14px; padding: 8px 14px;
+      border-radius: 6px; border: none; cursor: pointer;
+      background:#2563eb; color:white; font-weight:600; font-size: 14px;
+    }
+    button.secondary { background:#6b7280; }
+    button.small { padding:6px 10px; font-size:12px; }
+    button:hover { background:#1d4ed8; }
+    button.secondary:hover { background:#4b5563; }
+    hr { border:none; border-top:1px solid #e5e7eb; margin:12px 0 16px; }
+    .row { display:flex; flex-wrap:wrap; gap:18px; margin-top:12px; }
+    .col { flex:1 1 260px; }
+    .card {
+      border-radius:10px; border:1px solid #e5e7eb;
+      padding:12px 14px; background:#f9fafb;
+    }
+    .tag {
+      display:inline-block; padding:2px 8px; border-radius:999px;
+      font-size:11px;
+    }
+    .tag.green { background:#dcfce7; color:#166534; }
+    .tag.red { background:#fee2e2; color:#b91c1c; }
+    .error { color:#dc2626; font-size:13px; margin-top:6px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; margin-top:4px; }
+    th, td { text-align:left; padding:3px 0; }
+
+    #loginView, #studentView, #teacherView, #adminView, #instAdminView { display:none; }
+
+    @media (max-width:720px) {
+      body { padding:10px; }
+      .shell { box-shadow:none; }
+      .topbar { flex-direction:column; align-items:flex-start; gap:6px; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <div class="topbar">
+    <div>
+      <h1>Educational ERP</h1>
+      <div class="subtitle">
+        Mini ERP for student records, attendance, grading and administration.
+      </div>
+    </div>
+    <div id="userBadge"></div>
+  </div>
+  <hr/>
+
+  <!-- LOGIN VIEW -->
+  <div id="loginView">
+    <h2>Login</h2>
+    <label>Username
+      <input id="username" placeholder="e.g., s1" />
+    </label>
+    <label>Password
+      <input id="password" type="password" />
+    </label>
+    <label>Role
+      <select id="role">
+        <option value="STUDENT">Student</option>
+        <option value="TEACHER">Teacher</option>
+        <option value="ADMIN">Admin</option>
+        <option value="ADMINISTRATOR">Administrator</option>
+      </select>
+    </label>
+    <button onclick="login()">Login</button>
+    <div class="subtitle">
+      Demo users – Student: <b>s1/s1</b>, Teacher: <b>t1/t1</b>,
+      Admin: <b>admin/admin123</b>, Administrator: <b>root/root</b>
+    </div>
+    <div id="loginError" class="error"></div>
+  </div>
+
+  <!-- STUDENT VIEW -->
+  <div id="studentView">
+    <div class="topbar">
+      <div>
+        <h2 id="sName"></h2>
+        <div class="subtitle" id="sMeta"></div>
+      </div>
+      <div style="text-align:right;">
+        <div id="sReg" class="subtitle" style="font-weight:600;"></div>
+        <div id="sBranch" class="subtitle"></div>
+        <button class="small secondary" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <h3>Attendance</h3>
+          <p>Total classes: <b id="attTotal"></b></p>
+          <p>Attended: <b id="attAttended"></b></p>
+          <p>Percentage:
+            <b id="attPercent"></b>
+            <span id="attTag" class="tag"></span>
+          </p>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h3>Marks & Grades</h3>
+          <table id="marksTable"></table>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <h3>CGPA & Fees</h3>
+          <p>Current SGPA: <b id="sgpa"></b> / 10</p>
+          <p>Cumulative CGPA: <b id="cgpa"></b> / 10</p>
+          <p>Total Fees: ₹<span id="feeTotal"></span></p>
+          <p>Paid: ₹<span id="feePaid"></span></p>
+          <p>Pending:
+            ₹<b id="feeDue"></b>
+            <span id="feeTag" class="tag"></span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEACHER VIEW -->
+  <div id="teacherView">
+    <div class="topbar">
+      <h2>Teacher Dashboard</h2>
+      <button class="small secondary" onclick="logout()">Logout</button>
+    </div>
+    <div class="subtitle">
+      Teacher manages attendance and marks, and can view student summaries.
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <h3>Mark Attendance</h3>
+          <label>Reg No <input id="tRegAtt" /></label>
+          <label>Date (yyyy-mm-dd) <input id="tDate" /></label>
+          <label>Status
+            <select id="tPresent">
+              <option value="true">Present</option>
+              <option value="false">Absent</option>
+            </select>
+          </label>
+          <button class="small" onclick="markAttendance()">Save</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Enter Marks</h3>
+          <label>Reg No <input id="tRegMark" /></label>
+          <label>Course Code <input id="tCourse" /></label>
+          <label>Marks (0–100) <input id="tMarks" /></label>
+          <label>Grade <input id="tGrade" /></label>
+          <button class="small" onclick="enterMarks()">Save</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Quick Student View</h3>
+          <label>Reg No <input id="tRegView" /></label>
+          <button class="small" onclick="viewStudent()">Show</button>
+          <pre id="tSummary" style="font-size:12px; white-space:pre-wrap;"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN VIEW -->
+  <div id="adminView">
+    <div class="topbar">
+      <h2>Admin Panel</h2>
+      <button class="small secondary" onclick="logout()">Logout</button>
+    </div>
+    <div class="subtitle">
+      Admin configures users and student records (for demo, data is in memory).
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <h3>Create User</h3>
+          <label>Username <input id="aUser" /></label>
+          <label>Password <input id="aPass" /></label>
+          <label>Role
+            <select id="aRole">
+              <option value="STUDENT">Student</option>
+              <option value="TEACHER">Teacher</option>
+              <option value="ADMIN">Admin</option>
+              <option value="ADMINISTRATOR">Administrator</option>
+            </select>
+          </label>
+          <button class="small" onclick="adminCreateUser()">Create</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Create Student</h3>
+          <label>Reg No <input id="aReg" /></label>
+          <label>Name <input id="aName" /></label>
+          <label>Branch <input id="aBranch" /></label>
+          <button class="small" onclick="adminCreateStudent()">Create</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Users (summary)</h3>
+          <pre id="aUsers" style="font-size:12px;"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSTITUTION ADMIN VIEW -->
+  <div id="instAdminView">
+    <div class="topbar">
+      <h2>Institution Administrator</h2>
+      <button class="small secondary" onclick="logout()">Logout</button>
+    </div>
+    <div class="subtitle">
+      Oversees operations, manages courses/resources and views reports.
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <div class="card">
+          <h3>Add Course</h3>
+          <label>Course Code <input id="cCode" /></label>
+          <button class="small" onclick="addCourse()">Add</button>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Courses</h3>
+          <ul id="courseList" style="padding-left:18px; margin:4px 0;"></ul>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card">
+          <h3>Reports</h3>
+          <pre id="reportBox" style="font-size:12px;"></pre>
+          <button class="small" onclick="generateReport()">Refresh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ==== DEMO DATA (in-memory) ====
+  const users = [
+    { username: "s1",    password: "s1",        role: "STUDENT",       regNo: "REG001" },
+    { username: "t1",    password: "t1",        role: "TEACHER" },
+    { username: "admin", password: "admin123",  role: "ADMIN" },
+    { username: "root",  password: "root",      role: "ADMINISTRATOR" }
+  ];
+
+  const students = [
+    {
+      regNo: "REG001",
+      name: "Alice Sharma",
+      branch: "B.Tech CSE",
+      year: "2nd Year",
+      semester: "4th Semester",
+      section: "B",
+      attendanceSummary: {
+        totalClasses: 180,
+        attended: 162,
+        percentage: 90
+      },
+      grades: {
+        "CSE201 - Data Structures": { marks: 88, grade: "A" },
+        "CSE202 - DBMS":           { marks: 81, grade: "A" },
+        "MAT204 - Discrete Math":  { marks: 75, grade: "B+" },
+        "HSS210 - Communication":  { marks: 84, grade: "A" }
+      },
+      sgpa: 8.5,
+      cgpa: 8.2,
+      fees: {
+        tuitionTotal: 120000,
+        hostelTotal: 60000,
+        paid: 150000,
+        get total() { return this.tuitionTotal + this.hostelTotal; },
+        get due()   { return this.total - this.paid; }
+      },
+      attendance: {}, // individual dates if needed
+    }
+  ];
+
+  const courses = ["CSE201", "CSE202", "MAT204", "HSS210"];
+
+  let currentUser = null;
+
+  // ==== INITIAL ====
+  showView("loginView");
+
+  // ==== UTILITIES ====
+  function showView(id) {
+    ["loginView","studentView","teacherView","adminView","instAdminView"]
+      .forEach(v => document.getElementById(v).style.display = "none");
+    document.getElementById(id).style.display = "block";
+  }
+
+  function setBadge() {
+    const badge = document.getElementById("userBadge");
+    if (!currentUser) { badge.textContent = ""; return; }
+    badge.textContent = currentUser.username + " (" + currentUser.role + ")";
+  }
+
+  function findStudentByReg(reg) {
+    return students.find(s => s.regNo === reg);
+  }
+
+  // ==== LOGIN / LOGOUT ====
+  function login() {
+    const u = document.getElementById("username").value.trim();
+    const p = document.getElementById("password").value.trim();
+    const r = document.getElementById("role").value;
+    const err = document.getElementById("loginError");
+    err.textContent = "";
+
+    const found = users.find(
+      x => x.username === u && x.password === p && x.role === r
+    );
+    if (!found) {
+      err.textContent = "Invalid username, password or role.";
+      return;
+    }
+    currentUser = found;
+    setBadge();
+
+    if (r === "STUDENT") {
+      const st = findStudentByReg(found.regNo);
+      if (!st) { err.textContent = "No student record linked."; return; }
+      loadStudent(st);
+      showView("studentView");
+    } else if (r === "TEACHER") {
+      showView("teacherView");
+    } else if (r === "ADMIN") {
+      refreshAdminUsers();
+      showView("adminView");
+    } else if (r === "ADMINISTRATOR") {
+      refreshCourses();
+      generateReport();
+      showView("instAdminView");
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    setBadge();
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("loginError").textContent = "";
+    showView("loginView");
+  }
+
+  // ==== STUDENT VIEW ====
+  function loadStudent(stud) {
+    document.getElementById("sName").textContent = stud.name;
+    document.getElementById("sMeta").textContent =
+      stud.year + " • " + stud.semester + " • Section " + stud.section;
+    document.getElementById("sReg").textContent = "Reg No: " + stud.regNo;
+    document.getElementById("sBranch").textContent = stud.branch;
+
+    document.getElementById("attTotal").textContent =
+      stud.attendanceSummary.totalClasses;
+    document.getElementById("attAttended").textContent =
+      stud.attendanceSummary.attended;
+    document.getElementById("attPercent").textContent =
+      stud.attendanceSummary.percentage + "%";
+
+    const attTag = document.getElementById("attTag");
+    if (stud.attendanceSummary.percentage >= 75) {
+      attTag.textContent = "Eligible";
+      attTag.className = "tag green";
+    } else {
+      attTag.textContent = "Shortage";
+      attTag.className = "tag red";
+    }
+
+    const tbl = document.getElementById("marksTable");
+    tbl.innerHTML = "<tr><th>Course</th><th>Marks</th><th>Grade</th></tr>";
+    for (const course in stud.grades) {
+      const g = stud.grades[course];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${course}</td><td>${g.marks}/100</td><td>${g.grade}</td>`;
+      tbl.appendChild(tr);
+    }
+
+    document.getElementById("sgpa").textContent = stud.sgpa.toFixed(2);
+    document.getElementById("cgpa").textContent = stud.cgpa.toFixed(2);
+
+    const total = stud.fees.total;
+    const due = stud.fees.due;
+    document.getElementById("feeTotal").textContent = total;
+    document.getElementById("feePaid").textContent = stud.fees.paid;
+    document.getElementById("feeDue").textContent = due;
+
+    const feeTag = document.getElementById("feeTag");
+    if (due === 0) {
+      feeTag.textContent = "Clear";
+      feeTag.className = "tag green";
+    } else {
+      feeTag.textContent = "Pending";
+      feeTag.className = "tag red";
+    }
+  }
+
+  // ==== TEACHER FUNCTIONS ====
+  function markAttendance() {
+    const reg = document.getElementById("tRegAtt").value.trim();
+    const date = document.getElementById("tDate").value.trim();
+    const present = document.getElementById("tPresent").value === "true";
+    const st = findStudentByReg(reg);
+    if (!st) { alert("Student not found"); return; }
+    if (!date) { alert("Enter date"); return; }
+    st.attendance[date] = present;
+    if (present) st.attendanceSummary.attended++;
+    st.attendanceSummary.totalClasses++;
+    st.attendanceSummary.percentage =
+      Math.round((st.attendanceSummary.attended / st.attendanceSummary.totalClasses)*100);
+    alert("Attendance saved");
+  }
+
+  function enterMarks() {
+    const reg = document.getElementById("tRegMark").value.trim();
+    const course = document.getElementById("tCourse").value.trim();
+    const marks = parseFloat(document.getElementById("tMarks").value);
+    const grade = document.getElementById("tGrade").value.trim();
+    const st = findStudentByReg(reg);
+    if (!st) { alert("Student not found"); return; }
+    if (!course || isNaN(marks) || !grade) { alert("Fill all fields"); return; }
+    st.grades[course] = { marks, grade };
+    alert("Marks saved");
+  }
+
+  function viewStudent() {
+    const reg = document.getElementById("tRegView").value.trim();
+    const st = findStudentByReg(reg);
+    const box = document.getElementById("tSummary");
+    if (!st) { box.textContent = "Student not found."; return; }
+    let txt = `${st.name} (${st.regNo})\nBranch: ${st.branch}\n` +
+              `Attendance: ${st.attendanceSummary.percentage}%\nGrades:\n`;
+    for (const c in st.grades) {
+      txt += `  ${c}: ${st.grades[c].marks} (${st.grades[c].grade})\n`;
+    }
+    box.textContent = txt;
+  }
+
+  // ==== ADMIN FUNCTIONS ====
+  function refreshAdminUsers() {
+    const box = document.getElementById("aUsers");
+    box.textContent = users.map(
+      u => `${u.username} – ${u.role}${u.regNo ? " – " + u.regNo : ""}`
+    ).join("\n");
+  }
+
+  function adminCreateUser() {
+    const u = document.getElementById("aUser").value.trim();
+    const p = document.getElementById("aPass").value.trim();
+    const r = document.getElementById("aRole").value;
+    if (!u || !p) { alert("Enter username and password"); return; }
+    if (users.some(x => x.username === u)) { alert("User already exists"); return; }
+    users.push({ username:u, password:p, role:r });
+    alert("User created");
+    refreshAdminUsers();
+  }
+
+  function adminCreateStudent() {
+    const reg = document.getElementById("aReg").value.trim();
+    const name = document.getElementById("aName").value.trim();
+    const branch = document.getElementById("aBranch").value.trim();
+    if (!reg || !name) { alert("Enter reg no and name"); return; }
+    if (findStudentByReg(reg)) { alert("Student already exists"); return; }
+    students.push({
+      regNo:reg, name, branch,
+      year:"1st Year", semester:"1st Semester", section:"A",
+      attendanceSummary:{ totalClasses:0, attended:0, percentage:0 },
+      grades:{}, sgpa:0, cgpa:0,
+      fees:{ tuitionTotal:0, hostelTotal:0, paid:0,
+             get total(){return this.tuitionTotal+this.hostelTotal;},
+             get due(){return this.total-this.paid;} },
+      attendance:{}
+    });
+    alert("Student created");
+  }
+
+  // ==== INSTITUTION ADMIN FUNCTIONS ====
+  function refreshCourses() {
+    const ul = document.getElementById("courseList");
+    ul.innerHTML = "";
+    courses.forEach(c => {
+      const li = document.createElement("li");
+      li.textContent = c;
+      ul.appendChild(li);
+    });
+  }
+
+  function addCourse() {
+    const code = document.getElementById("cCode").value.trim();
+    if (!code) { alert("Enter course code"); return; }
+    if (!courses.includes(code)) courses.push(code);
+    refreshCourses();
+  }
+
+  function generateReport() {
+    const totalUsers = users.length;
+    const totalStudents = students.length;
+    const avgAttendance =
+      students.length === 0 ? 0 :
+      Math.round(
+        students.reduce((s,x)=>s+x.attendanceSummary.percentage,0) /
+        students.length
+      );
+    const box = document.getElementById("reportBox");
+    box.textContent =
+      `Total users: ${totalUsers}\n` +
+      `Total students: ${totalStudents}\n` +
+      `Average attendance: ${avgAttendance}%\n` +
+      `Total courses: ${courses.length}`;
+  }
+</script>
+</body>
+</html>
